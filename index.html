@@ -569,7 +569,7 @@ body.locked .wrap,body.locked .nav{visibility:hidden}
     <button role="tab" data-gtab="day" aria-selected="true">לפי יום</button>
     <button role="tab" data-gtab="row" aria-selected="false">לפי מחזור</button>
     <button role="tab" data-gtab="table" aria-selected="false">טבלה מלאה</button>
-    <button role="tab" data-gtab="graph" aria-selected="false">גרף</button>
+    <button role="tab" data-gtab="graph" aria-selected="false" hidden>גרף</button>
   </div>
   <div id="g-body"></div>
 </section>
@@ -1606,9 +1606,9 @@ function startData(){
     if(!window._repoGantt) window._repoGantt=fetch("data/gantt.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({}));
     const repo=await window._repoGantt;
     for(const [id,w] of Object.entries(repo||{})){ const i=list.findIndex(x=>x&&x.id===id); const doc={id,...w}; if(i>=0) list[i]=doc; else list.push(doc); }
-    let g0=list.find(w=>w&&!w._bad&&w.kind==="graph")||{kind:"graph",src:"data/graph.json",v:Date.now()};
+    let g0=list.find(w=>w&&!w._bad&&w.kind==="graph")||null;
     if(g0&&g0.src){ try{ const r=await fetch(g0.src+"?v="+(g0.v||1)); if(r.ok) g0=await r.json(); else g0=null; }catch{ g0=null; } }
-    graphDoc=g0?{...g0,groups:(g0.groups||[]).map(g=>({...g,rows:(g.rows||[]).filter(NO_OPER)})).filter(g=>g.rows.length)}:null;
+    graphDoc=g0?{...g0,groups:(g0.groups||[]).map(g=>({...g,rows:(g.rows||[]).filter(NO_OPER)})).filter(g=>g.rows.length)}:null; { const gt=document.querySelector('[data-gtab="graph"]'); if(gt) gt.hidden=!graphDoc; if(!graphDoc&&gtab==="graph"){ gtab="day"; document.querySelectorAll("[data-gtab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.gtab==="day")); } }
     weeks=list.filter(w=>w&&!w._bad&&w.days&&w.rows).map(w=>({...w,rows:w.rows.filter(NO_OPER)})); if(current==="home") renderToday();
     if(!s.metadata.fromCache) migrate();
     if(current==="gantt") renderGantt(); if(current==="cmd") renderCmd();
