@@ -1606,7 +1606,9 @@ function startData(){
     if(!window._repoGantt) window._repoGantt=fetch("data/gantt.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({}));
     const repo=await window._repoGantt;
     for(const [id,w] of Object.entries(repo||{})){ const i=list.findIndex(x=>x&&x.id===id); const doc={id,...w}; if(i>=0) list[i]=doc; else list.push(doc); }
-    let g0=list.find(w=>w&&!w._bad&&w.kind==="graph")||null;
+    { const repoIds=new Set(Object.keys(repo||{})), repoLabels=new Set(Object.values(repo||{}).map(w=>w&&w.label).filter(Boolean));
+      for(let k=list.length-1;k>=0;k--){ const x=list[k]; if(x&&!repoIds.has(x.id)&&x.label&&repoLabels.has(x.label)) list.splice(k,1); } }
+    let g0=list.some(w=>w&&w.kind==="graph"&&w.hidden)?null:(list.find(w=>w&&!w._bad&&w.kind==="graph")||null);
     if(g0&&g0.src){ try{ const r=await fetch(g0.src+"?v="+(g0.v||1)); if(r.ok) g0=await r.json(); else g0=null; }catch{ g0=null; } }
     graphDoc=g0?{...g0,groups:(g0.groups||[]).map(g=>({...g,rows:(g.rows||[]).filter(NO_OPER)})).filter(g=>g.rows.length)}:null; { const gt=document.querySelector('[data-gtab="graph"]'); if(gt) gt.hidden=!graphDoc; if(!graphDoc&&gtab==="graph"){ gtab="day"; document.querySelectorAll("[data-gtab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.gtab==="day")); } }
     weeks=list.filter(w=>w&&!w._bad&&w.days&&w.rows).map(w=>({...w,rows:w.rows.filter(NO_OPER)})); if(current==="home") renderToday();
