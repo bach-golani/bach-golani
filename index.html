@@ -716,7 +716,7 @@ SECTIONS.learning={title:"לקחים ולמידה", img:"notebooks", cover:"l-br
 SECTIONS.learning.hints.binders="העלו את האוגדן כקובץ PDF – הוא ייפתח ישירות לקריאה";
 SECTIONS.phones={title:"אלפון טלפוני", img:"clipboard", cover:"l-staff.jpg|50% 55%", bg:"var(--leaf)", cat:"cmd", meta:"טלפונים של הסגל ובעלי תפקידים", ic:"☎", phones:true, subs:[["list","לפי אגפים"]]};
 const BINDERS=[{id:"sikumim",title:"אוגדן לקחים – מסיכומי הכשרה, סיכום אמצע הכשרה וסיכום המסכם",date:"2026-11-25"},{id:"mikudim",title:"אוגדן לקחי למידה ממיקודים",date:"2026-11-13"}];
-const ORDER = ["reports","learning","phones","procedures","fitness","shooting","education","summaries","agendas"];
+const ORDER = ["learning","phones","procedures","fitness","shooting","education","summaries","agendas"];
 let listUnit="51";
 
 let graphDoc=null, grRow=null, grView="rows";
@@ -794,7 +794,6 @@ function renderGrid(){
     ${holTile()}
     <button class="tl2 olive" data-go="gantt">${ICON_CAL}<h3>גרף<br>וגאנט</h3></button>
     <button class="tl2 sand" data-go="procedures">${ICON_DOC}<div><h3>ספרות<br>מקצועית</h3><small>${count("procedures")}</small></div></button>
-    <button class="tl2 photo full rep" data-go="reports"><h3>דיווחים ראשונים</h3></button>
     <button class="tl2 photo full" data-go="education"><h3>חינוך ומורשת</h3></button>
     <button class="tl2 photo full fit" data-go="fitness"><h3>אימון גופני</h3></button>
     <button class="tl2 photo full shoot" data-go="shooting"><h3>תחום הירי</h3></button>
@@ -1355,13 +1354,6 @@ function renderCmd(){
       ${gw?`<p class="none" style="margin:0 0 6px">שבוע ${gw.n}${gw.train?` · שבוע ${gw.train} בהכשרה`:""}${gw.note?` · ${esc(gw.note)}`:""}</p>`:""}
       ${up.length?up.map(b=>{ const x=isoD(b.from); return `<div class="ev"><i style="background:${esc(b.color)}"></i><span><b>${esc(b.text)}</b><small>${esc(b.row)}</small></span><small>${b.from<=t&&b.to>=t?"היום":DAYN[x.getDay()]+" "+ddmm(b.from)}</small></div>`; }).join(""):`<p class="none">אין אירועים בגרף לשבוע הקרוב</p>`}</div>`;
   }
-  // reports matrix
-  const R=SECTIONS.reports;
-  h+=`<div class="card"><h2>דיווחים ראשונים<button data-go="reports">לכל הדיווחים ›</button></h2><table class="mx"><thead><tr><th></th>${R.units.map(([,n])=>`<th>${esc(n)}</th>`).join("")}</tr></thead><tbody>${
-    R.subs.filter(([k])=>k!=="format").map(([k,n])=>`<tr><th scope="row">${esc(n)}</th>${R.units.map(([u])=>{ const L=items.filter(i=>i.section==="reports"&&i.sub===k&&i.unit===u); const last=L.map(i=>i.date||"").sort().at(-1); return `<td class="${L.length?"ok":""}">${L.length||"–"}${last?`<small>${ddmm(last.slice(0,10))}</small>`:""}</td>`; }).join("")}</tr>`).join("")
-  }${(()=>{ const ck=new Date().toISOString().slice(0,7); return `<tr class="mon-row"><th scope="row">${esc(HE_MON[+ck.slice(5,7)-1])}</th>${R.units.map(([u])=>{ const n=items.filter(i=>i.section==="reports"&&i.sub!=="format"&&i.unit===u&&monKey(i)===ck).length; return `<td class="${n?"ok":""}">${n||"–"}</td>`; }).join("")}</tr>`; })()}</tbody></table>${(()=>{
-    const rs=items.filter(i=>i.section==="reports"&&i.sub!=="format"), now=new Date(), ks=[0,1,2].map(d=>{ const x=new Date(now.getFullYear(),now.getMonth()-d,1); return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"); });
-    return `<div class="mon-sum">${ks.map((k,j)=>`<span class="${j?"":"cur"}"><b>${rs.filter(i=>monKey(i)===k).length}</b>${esc(HE_MON[+k.slice(5,7)-1])}</span>`).join("")}</div>`; })()}</div>`;
   // literature bars
   const P=SECTIONS.procedures, rowsB=[...P.subs.map(([k,n])=>[n,by("procedures",k).length,"procedures"]),["לקחים ולמידה",by("learning").length,"learning"],["חינוך ומורשת",by("education").length,"education"]];
   const mx=Math.max(1,...rowsB.map(r=>r[1]));
@@ -1596,7 +1588,7 @@ function startData(){
   db.collection("items").onSnapshot(async snap=>{
     const list=await decodeDocs(snap.docs);
     if(vault&&list.some(x=>x._bad)&&!list.some(x=>!x._bad&&!x._plain)){ forget(); location.reload(); return; }
-    items=list.filter(i=>!i._bad&&i.title);
+    items=list.filter(i=>!i._bad&&i.title&&i.section!=="reports");
     if(!snap.metadata.fromCache){ loaded=true; clearTimeout(timer); setStatus(""); migrate(); }
     refresh(); if($("#q").value.trim()) $("#q").dispatchEvent(new Event("input"));
   },()=>{ clearTimeout(timer); setStatus("טעינת התוכן נכשלה. רעננו את הדף."); });
