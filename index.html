@@ -696,7 +696,7 @@ const SECTIONS = {
                hints:{padlet:"הוסיפו את הקישור לפאדלט בשדה ״קישור חיצוני״"}},
   content:    {title:"תכנים משלימים",  img:"compass",   cover:"p-urban.jpg|center 62%", bg:"var(--lav)",   cat:"edu", meta:"חומרי לימוד והעשרה", ic:"תמ"},
   summaries:  {title:"סיכומי דיונים",  img:"clipboard", cover:"l-hall.jpg|62% 70%", bg:"var(--blush)", cat:"disc",  meta:"מה הוחלט ומי אחראי", ic:"סד", dated:true,
-    subs:[["training","הכשרה ואמצע הכשרה"],["focus","מיקודים"],["month","חודש"],["forum","פורום מוביל"]]},
+    subs:[["training","הכשרה ואמצע הכשרה"],["focus","מיקודים"],["month","חודש"],["draft","מסדרי מג״ד לגיוס"],["forum","פורום מוביל"]]},
   agendas:    {title:"פק״אות",  img:"deskbooks", cover:"l-cypress.jpg|50% 55%", bg:"var(--beige)", cat:"disc",  meta:"פקודות והוראות לקורסים ולשבועות", ic:"פק", dated:true,
     subs:[["courses","קורסים"],["pre","טרום"]], guess:i=>/טרום/.test(i.title||"")?"pre":"courses"},
 };
@@ -715,6 +715,7 @@ SECTIONS.lessons={title:"תובנות ולקחים", img:"notebooks", cover:"l-b
 SECTIONS.learning={title:"לקחים ולמידה", img:"notebooks", cover:"l-brief.jpg|50% 50%", bg:"var(--sand)", cat:"disc", meta:"תחקירי ברוטו נטו ומבזקוני למידה", ic:"לל", hints:{}, subs:[["weekly","תחקירים שבועיים"],["flash","מבזקוני למידה"],["binders","אוגדני לקחים"],["links","קישורים"]]};
 SECTIONS.learning.hints.binders="העלו את האוגדן כקובץ PDF – הוא ייפתח ישירות לקריאה";
 SECTIONS.phones={title:"אלפון טלפוני", img:"clipboard", cover:"l-staff.jpg|50% 55%", bg:"var(--leaf)", cat:"cmd", meta:"טלפונים של הסגל ובעלי תפקידים", ic:"☎", phones:true, subs:[["list","לפי אגפים"]]};
+const STATIC_DOCS=[{id:"miqud-a",section:"summaries",sub:"focus",title:"סיכום מיקוד פלוגה א׳ – מחזור אוגוסט 26",date:"2026-11-02"}];
 const BINDERS=[{id:"sikumim",title:"אוגדן לקחים – מסיכומי הכשרה, סיכום אמצע הכשרה וסיכום המסכם",date:"2026-11-25"},{id:"mikudim",title:"אוגדן לקחי למידה ממיקודים",date:"2026-11-13"}];
 const ORDER = ["learning","phones","procedures","fitness","shooting","education","summaries","agendas"];
 let listUnit="51";
@@ -922,6 +923,7 @@ function renderList(){
   const subOf=i=>s.subs?.some(x=>x[0]===i.sub)?i.sub:(s.guess?s.guess(i):s.subs?.[0][0]);
   const list=all.filter(i=>(!s.subs||subOf(i)===listSub)&&(!s.units||i.unit===listUnit));
   if(current==="learning"&&listSub==="binders") for(let k=list.length-1;k>=0;k--) if(!list[k].files?.length) list.splice(k,1);
+  for(const d of STATIC_DOCS) if(current===d.section&&listSub===d.sub){ for(let k=list.length-1;k>=0;k--) if((list[k].title||"").replace(/[׳']/g,"").includes("מיקוד פלוגה א")) list.splice(k,1); list.push({id:"bnd:"+d.id,section:d.section,sub:d.sub,title:d.title,date:d.date,files:[{name:d.id+".pdf"}]}); }
   if(current==="learning"&&listSub==="binders"){ { const dup=[[/מיקוד/,"mikudim"],[/סיכומי הכשרה|סיכום המסכם|המסכם/,"sikumim"]]; for(let k=list.length-1;k>=0;k--){ const t=list[k].title||""; if(dup.some(([re])=>re.test(t))) list.splice(k,1); } } for(const b of BINDERS) list.push({id:"bnd:"+b.id,section:"learning",sub:"binders",title:b.title,date:b.date,files:[{name:b.id+".pdf"}]}); }
   if(s.phones){ list.sort((a,b)=>(a.unit||"").localeCompare(b.unit||"","he")||a.title.localeCompare(b.title,"he")); }
   else list.sort(s.dated?(a,b)=>(b.date||"").localeCompare(a.date||""):(a,b)=>a.title.localeCompare(b.title,"he",{numeric:true}));
