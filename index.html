@@ -1330,7 +1330,7 @@ function renderCmd(){
   const wk7=items.filter(i=>i.section!=="phones"&&i.updatedAt&&Date.now()-i.updatedAt<7*864e5).length;
   let h=`<div class="live"><span class="dot"></span>מתעדכן בזמן אמת · ${now.toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"numeric"})} · ${hm}</div>
   <div class="kpis">
-    <button class="kpi" id="c-cd"><small>${esc(settings.draftLabel||"לגיוס הקרוב")}</small><b>${p?(p.past?0:p.d):"–"}</b><span>${p?(p.past?"הגיוס הגיע":`ימים ו-${p.h} שעות`):"לא הוגדר"}</span></button>
+    <button class="kpi" id="c-cd"><small>${esc(p&&p.label?"ל"+p.label.replace(/^ל/,""):"לגיוס הקרוב")}</small><b>${p?(p.past?0:p.d):"–"}</b><span>${p?(p.past?"היום!":`ימים ו-${p.h} שעות`):"לא הוגדר"}</span></button>
     <button class="kpi l" data-go="gantt"><small>השבוע</small><b style="font-size:19px;padding:6px 0 4px">${W?esc(W.label||"–"):"–"}</b><span>${W?esc(W.days[0].date||"")+" – "+esc(W.days.at(-1).date||""):"אין גאנט"}</span></button>
     <div class="kpi l"><small>פריטי תוכן</small><b>${total}</b><span>${wk7?`${wk7} חדשים השבוע`:`${by("phones").length} אנשי קשר`}</span></div>
   </div>`;
@@ -1374,17 +1374,22 @@ function renderCmd(){
 }
 
 /* countdown */
+const COUNTDOWNS=[{label:"גיוס נובמבר 26",date:"2026-12-07T00:00"},{label:"גיבוש נובמבר 26",date:"2026-12-14T00:00"},{label:"גיוס מרץ 27",date:"2027-04-01T00:00"}];
+function cdNext(){
+  const L=[...COUNTDOWNS]; if(settings.draftDate) L.push({label:settings.draftLabel||"",date:settings.draftDate});
+  const now=Date.now();
+  return L.map(e=>({...e,t:new Date(e.date).getTime()})).filter(e=>!isNaN(e.t)&&e.t+864e5>now).sort((a,b)=>a.t-b.t)[0]||null;
+}
 function parts(){
-  if(!settings.draftDate) return null;
-  const ms=new Date(settings.draftDate).getTime()-Date.now(); if(isNaN(ms)) return null;
-  const t=Math.max(0,ms);
-  return {past:ms<=0,d:Math.floor(t/864e5),h:Math.floor(t/36e5)%24,m:Math.floor(t/6e4)%60,s:Math.floor(t/1e3)%60};
+  const e=cdNext(); if(!e) return null;
+  const ms=e.t-Date.now(), t=Math.max(0,ms);
+  return {label:e.label,past:ms<=0,d:Math.floor(t/864e5),h:Math.floor(t/36e5)%24,m:Math.floor(t/6e4)%60,s:Math.floor(t/1e3)%60};
 }
 function tick(){
   const p=parts();
-  $("#cd-label").textContent=settings.draftLabel?"ל"+settings.draftLabel.replace(/^ל/,""):"לגיוס הקרוב";
+  $("#cd-label").textContent=p&&p.label?"ל"+p.label.replace(/^ל/,""):"לגיוס הקרוב";
   $("#cd-d").textContent=p?(p.past?"0":p.d):""; $("#cd-d").hidden=!p;
-  $("#cd-unit").textContent=p?(p.past?"הגיוס הגיע":"ימים"):"הגדירו תאריך";
+  $("#cd-unit").textContent=p?(p.past?"היום!":(p.d===1?"יום":"ימים")):"הגדירו תאריך";
 }
 setInterval(()=>{ tick(); if(current==="cmd") renderCmd(); },60000);
 $("#cd-edit").onclick=()=>{
