@@ -696,7 +696,7 @@ const SECTIONS = {
                hints:{padlet:"הוסיפו את הקישור לפאדלט בשדה ״קישור חיצוני״"}},
   content:    {title:"תכנים משלימים",  img:"compass",   cover:"p-urban.jpg|center 62%", bg:"var(--lav)",   cat:"edu", meta:"חומרי לימוד והעשרה", ic:"תמ"},
   summaries:  {title:"סיכומי דיונים",  img:"clipboard", cover:"l-hall.jpg|62% 70%", bg:"var(--blush)", cat:"disc",  meta:"מה הוחלט ומי אחראי", ic:"סד", dated:true,
-    subs:[["training","הכשרה ואמצע הכשרה"],["focus","מיקודים"],["month","חודש"],["draft","מסדרי מג״ד לגיוס"],["forum","פורום מוביל"]]},
+    subs:[["training","הכשרה ואמצע הכשרה"],["focus","מיקודים"],["month","חודש"],["draft","מסדרי מג״ד לגיוס"],["forum","פורום מוביל"]], guess:i=>({misdarim:"draft",company:"focus",tahzan:"training"})[i.sub]||(/מסדר/.test(i.title||"")?"draft":/מיקוד/.test(i.title||"")?"focus":/חודש/.test(i.title||"")?"month":/פורום/.test(i.title||"")?"forum":"training")},
   agendas:    {title:"פק״אות",  img:"deskbooks", cover:"l-cypress.jpg|50% 55%", bg:"var(--beige)", cat:"disc",  meta:"פקודות והוראות לקורסים ולשבועות", ic:"פק", dated:true,
     subs:[["courses","קורסים"],["pre","טרום"]], guess:i=>/טרום/.test(i.title||"")?"pre":"courses"},
 };
@@ -923,7 +923,7 @@ function renderList(){
   const subOf=i=>s.subs?.some(x=>x[0]===i.sub)?i.sub:(s.guess?s.guess(i):s.subs?.[0][0]);
   const list=all.filter(i=>(!s.subs||subOf(i)===listSub)&&(!s.units||i.unit===listUnit));
   if(current==="learning"&&listSub==="binders") for(let k=list.length-1;k>=0;k--) if(!list[k].files?.length) list.splice(k,1);
-  for(const d of STATIC_DOCS) if(current===d.section&&listSub===d.sub){ for(let k=list.length-1;k>=0;k--) { const t=(list[k].title||"").replace(/[׳'״"]/g,""); if((d.id==="miqud-a"&&t.includes("מיקוד פלוגה א"))||(d.id==="misdarim-aug26"&&/מסדרי? מגד/.test(t))) list.splice(k,1); } list.push({id:"bnd:"+d.id,section:d.section,sub:d.sub,title:d.title,date:d.date,files:[{name:d.id+".pdf"}]}); }
+  for(const d of STATIC_DOCS) if(current===d.section&&listSub===d.sub){ for(let k=list.length-1;k>=0;k--) { const t=(list[k].title||"").replace(/[׳'״"]/g,""); if((d.id==="miqud-a"&&t.includes("מיקוד פלוגה א"))||(d.id==="misdarim-aug26"&&/מסדרי? מגד/.test(t)&&/אוג/.test(t))) list.splice(k,1); } list.push({id:"bnd:"+d.id,section:d.section,sub:d.sub,title:d.title,date:d.date,files:[{name:d.id+".pdf"}]}); }
   if(current==="learning"&&listSub==="binders"){ { const dup=[[/מיקוד/,"mikudim"],[/סיכומי הכשרה|סיכום המסכם|המסכם/,"sikumim"]]; for(let k=list.length-1;k>=0;k--){ const t=list[k].title||""; if(dup.some(([re])=>re.test(t))) list.splice(k,1); } } for(const b of BINDERS) list.push({id:"bnd:"+b.id,section:"learning",sub:"binders",title:b.title,date:b.date,files:[{name:b.id+".pdf"}]}); }
   if(s.phones){ list.sort((a,b)=>(a.unit||"").localeCompare(b.unit||"","he")||a.title.localeCompare(b.title,"he")); }
   else list.sort(s.dated?(a,b)=>(b.date||"").localeCompare(a.date||""):(a,b)=>a.title.localeCompare(b.title,"he",{numeric:true}));
