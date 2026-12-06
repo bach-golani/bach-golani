@@ -358,6 +358,7 @@ body.locked .wrap,body.locked .nav{visibility:hidden}
 .split .lockbtn.off{background:var(--paper);color:var(--warn)}
 .tl2.photo.fit{background:#2b3a2f url(img/l-krav.jpg) 50% 45%/cover}
 .tl2.photo.shoot{background:#2b3a2f url(img/l-range.jpg) 50% 50%/cover}
+.tl2.photo.mental{background:#2b3a2f url(img/compass.jpg) 50% 50%/cover}
 .tl2.photo.rep{background:#2b3a2f url(img/l-phone.jpg) 63% 40%/cover}
 .cmd{display:flex;flex-direction:column;gap:12px}
 .cmd .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -703,6 +704,9 @@ const SECTIONS = {
 SECTIONS.fitness={title:"אימון גופני", img:"target", cover:"l-krav.jpg|50% 45%", bg:"var(--sage)", cat:"cmd", meta:"הוראות א״ג, פק״לונים ועזרים, המפקד המאמן", ic:"א״ג",
   subs:[["instr","הוראות מקצועיות"],["kits","פק״לונים ועזרים"],["coach","המפקד המאמן"]],
   hints:{instr:"העלו את ההוראה כקובץ PDF",kits:"העלו פק״לון או תוכנית אימון",coach:"העלו העשרה או אימון כוח"}};
+SECTIONS.mental={title:"ברה״ן", img:"compass", cover:"compass.jpg|50% 50%", bg:"var(--sage)", cat:"cmd", meta:"פק״לי ברה״ן למפקד ולמ״פ", ic:"ב״ן",
+  subs:[["mefaked","פק״ל למפקד"],["mp","פק״ל למ״פ"]],
+  hints:{mefaked:"העלו פק״ל כקובץ PDF",mp:"העלו פק״ל כקובץ PDF"}};
 SECTIONS.shooting={title:"תחום הירי", img:"target", cover:"l-range.jpg|50% 50%", bg:"var(--sage)", cat:"cmd", meta:"תוכנית ירי ופק״לונים", ic:"יר",
   subs:[["plan","תוכנית ירי"],["kits","פק״לונים"]],
   hints:{plan:"העלו את תוכנית הירי כקובץ PDF",kits:"העלו פק״לון כקובץ PDF"}};
@@ -715,9 +719,9 @@ SECTIONS.lessons={title:"תובנות ולקחים", img:"notebooks", cover:"l-b
 SECTIONS.learning={title:"לקחים ולמידה", img:"notebooks", cover:"l-brief.jpg|50% 50%", bg:"var(--sand)", cat:"disc", meta:"תחקירי ברוטו נטו ומבזקוני למידה", ic:"לל", hints:{}, subs:[["weekly","תחקירים שבועיים"],["flash","מבזקוני למידה"],["binders","אוגדני לקחים"],["links","קישורים"]]};
 SECTIONS.learning.hints.binders="העלו את האוגדן כקובץ PDF – הוא ייפתח ישירות לקריאה";
 SECTIONS.phones={title:"אלפון טלפוני", img:"clipboard", cover:"l-staff.jpg|50% 55%", bg:"var(--leaf)", cat:"cmd", meta:"טלפונים של הסגל ובעלי תפקידים", ic:"☎", phones:true, subs:[["list","לפי אגפים"]]};
-const STATIC_DOCS=[{id:"miqud-a",section:"summaries",sub:"focus",title:"סיכום מיקוד פלוגה א׳ – מחזור אוגוסט 26",date:"2026-11-02"},{id:"misdarim-aug26",section:"summaries",sub:"draft",title:"סיכום מסדרי מג״ד לגיוס – מחזור אוגוסט 26",date:"2026-08-09"},{id:"sadap-bochen",section:"fitness",sub:"kits",title:"סד״פ הוצאת בוחן – אימון גופני",date:"2026-12-04"}];
+const STATIC_DOCS=[{id:"miqud-a",section:"summaries",sub:"focus",title:"סיכום מיקוד פלוגה א׳ – מחזור אוגוסט 26",date:"2026-11-02"},{id:"misdarim-aug26",section:"summaries",sub:"draft",title:"סיכום מסדרי מג״ד לגיוס – מחזור אוגוסט 26",date:"2026-08-09"},{id:"sadap-bochen",section:"fitness",sub:"kits",title:"סד״פ הוצאת בוחן – אימון גופני",date:"2026-12-04"},{id:"barhan-mefaked",section:"mental",sub:"mefaked",title:"פק״ל ברה״ן למפקד – בא״ח גולני",date:"2026-12-06"},{id:"barhan-mp",section:"mental",sub:"mp",title:"פק״ל ברה״ן למ״פ – בא״ח גולני",date:"2026-12-06"}];
 const BINDERS=[{id:"sikumim",title:"אוגדן לקחים – מסיכומי הכשרה, סיכום אמצע הכשרה וסיכום המסכם",date:"2026-11-25"},{id:"mikudim",title:"אוגדן לקחי למידה ממיקודים",date:"2026-11-13"}];
-const ORDER = ["learning","phones","procedures","fitness","shooting","education","summaries","agendas"];
+const ORDER = ["learning","phones","procedures","fitness","shooting","mental","education","summaries","agendas"];
 let listUnit="51";
 
 let graphDoc=null, grRow=null, grView="rows";
@@ -798,6 +802,7 @@ function renderGrid(){
     <button class="tl2 photo full" data-go="education"><h3>חינוך ומורשת</h3></button>
     <button class="tl2 photo full fit" data-go="fitness"><h3>אימון גופני</h3></button>
     <button class="tl2 photo full shoot" data-go="shooting"><h3>תחום הירי</h3></button>
+    <button class="tl2 photo full mental" data-go="mental"><h3>ברה״ן</h3></button>
     <button class="tl2 dark" data-go="summaries"><small>${last?"אחרון: "+esc(last.title):"מה הוחלט ומי אחראי"}</small><h3>סיכומי<br>דיונים</h3></button>
     <button class="tl2 light" data-go="agendas"><small>${count("agendas")}</small><h3>פק״אות</h3></button>
     <button class="tl2 dark" data-go="learning"><small>תחקירים לפי שבועות</small><h3>לקחים<br>ולמידה</h3></button>
@@ -961,7 +966,7 @@ function openItem(id){
   const i=items.find(x=>x.id===id); if(!i) return;
   if(i.section==="phones"){ if(canWrite) editPhone(i); return; }
   if(isDocBody(i.body)){ openDocViewer(i); return; }
-  if(((i.section==="learning"&&(i.sub==="flash"||i.sub==="binders"))||i.section==="agendas"||i.section==="summaries"||i.section==="fitness"||i.section==="shooting"||(i.section==="education"&&i.sub==="roots"))&&!i.body&&i.files?.length){ const f=i.files[0]; FILES[f.id]=f; openViewer(f).then(()=>{ if(canWrite){ $("#v-edit").hidden=false; $("#v-edit").onclick=()=>{ closeViewer(); editItem(i); }; } }); return; }
+  if(((i.section==="learning"&&(i.sub==="flash"||i.sub==="binders"))||i.section==="agendas"||i.section==="summaries"||i.section==="fitness"||i.section==="shooting"||i.section==="mental"||(i.section==="education"&&i.sub==="roots"))&&!i.body&&i.files?.length){ const f=i.files[0]; FILES[f.id]=f; openViewer(f).then(()=>{ if(canWrite){ $("#v-edit").hidden=false; $("#v-edit").onclick=()=>{ closeViewer(); editItem(i); }; } }); return; }
   const s=SECTIONS[i.section]||{}, sub=s.subs?.find(x=>x[0]===i.sub)?.[1], unit=s.units?.find(x=>x[0]===i.unit)?.[1];
   openSheet(`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><span class="tag">${esc(s.title||"")}</span>${sub?`<span class="tag">${esc(sub)}</span>`:""}${unit?`<span class="tag">${esc(unit)}</span>`:""}${i.date?`<span class="tag" style="background:var(--stone);color:var(--ink-2)">${fmtDate(i.date)}</span>`:""}</div>
     <h2>${esc(i.title)}</h2>
