@@ -428,6 +428,8 @@ body.locked .wrap,body.locked .nav{visibility:hidden}
 .gt.gr table{min-width:0;width:max-content}
 .gt.gr td{min-width:46px;font-size:11px}
 .gt.gr td.sat{background:#cfc6b2}
+.gt.gr td .satm{display:block;text-align:center;font-weight:800;font-size:12px;color:var(--ink)}
+.gsat{font-size:12px;color:var(--ink-3);padding:0 4px}
 .gt.gr tr.sub td.now{background:var(--green);color:#fff}
 .gt.gr td.bar{padding:2px}
 .gt.gr td .gc{font-size:11px;padding:4px 5px;white-space:normal;min-width:40px}
@@ -1289,6 +1291,8 @@ const isoD=s=>new Date(s+"T12:00:00");
 const ddmm=s=>{ const d=isoD(s); return d.getDate()+"."+(d.getMonth()+1); };
 function graphDays(G){ const out=[]; for(let d=isoD(G.from); d<=isoD(G.to); d.setDate(d.getDate()+1)) out.push(d.toISOString().slice(0,10)); return out; }
 const bFg=c=>LEGEND_FG(c||"#dddddd");
+const isQ=b=>!!b.q||(graphDoc?.uncertain||[]).includes(b.text);
+const satOf=(r,w)=>{ const m=Object.entries(r.sat||{}).find(([d])=>d>=w.from&&d<=w.to); return m?`<div class="gsat">שבת ${ddmm(m[0])}: <b>${esc(m[1])}</b></div>`:""; };
 function renderGraph(){
   const G=graphDoc, body=$("#g-body");
   if(!G){ body.innerHTML='<div class="empty"><b>הגרף עוד לא הועלה</b>מנהל יכול להעלות אותו דרך ייבוא</div>'; return; }
@@ -1304,12 +1308,12 @@ function renderGraph(){
     const span=b=>{ const a=isoD(b.from), z=isoD(b.to); return b.from===b.to?`${DAYN[a.getDay()]} ${ddmm(b.from)}`:`${DAYN[a.getDay()]} ${ddmm(b.from)} – ${DAYN[z.getDay()]} ${ddmm(b.to)}`; };
     body.innerHTML=head+chips+`<div class="list" style="margin-top:6px">${byWeek.map(({w,bl})=>{ const now=today>=w.from&&today<=w.to;
       return `<div class="gcard ${now?"today":""}"><div class="gcard-h">שבוע ${w.n}${w.train?` · שבוע ${w.train} בהכשרה`:""}${w.note?` · ${esc(w.note)}`:""}<span>${ddmm(w.from)} – ${ddmm(w.to)}</span></div>
-      ${bl.map(b=>{ const c=b.color||r.color, past=b.to<today; return `<div class="gc ${past?"past":""}" style="background:${esc(c)};color:${bFg(c)}">${esc(b.text)}${(G.uncertain||[]).includes(b.text)?" (?)":""}<small>${span(b)}</small></div>`; }).join("")}</div>`; }).join("")||'<div class="empty"><b>אין פעילות בשורה הזאת</b></div>'}</div>`;
+      ${bl.map(b=>{ const c=b.color||r.color, past=b.to<today; return `<div class="gc ${past?"past":""}" style="background:${esc(c)};color:${bFg(c)}">${esc(b.text)}${isQ(b)?" (?)":""}<small>${span(b)}</small></div>`; }).join("")}${satOf(r,w)}</div>`; }).join("")||'<div class="empty"><b>אין פעילות בשורה הזאת</b></div>'}</div>`;
   } else {
     const days=graphDays(G);
     const cells=r=>{ let h="",k=0; const bl=[...r.blocks].sort((a,b)=>a.from.localeCompare(b.from));
       const lines=[]; bl.forEach(b=>{ let L=lines.find(l=>l.at(-1).to<b.from); if(!L){ L=[]; lines.push(L); } L.push(b); });
-      return lines.map(L=>{ let h="",k=0; while(k<days.length){ const b=L.find(b=>b.from===days[k]); if(b){ const n=days.indexOf(b.to)-k+1; const c=b.color||r.color; h+=`<td colspan="${n}" class="bar"><div class="gc" style="background:${esc(c)};color:${bFg(c)}">${esc(b.text)}</div></td>`; k+=n; } else { const sat=isoD(days[k]).getDay()===6; h+=`<td class="${sat?"sat":""}"></td>`; k++; } } return h; });
+      return lines.map(L=>{ let h="",k=0; while(k<days.length){ const b=L.find(b=>b.from===days[k]); if(b){ const n=days.indexOf(b.to)-k+1; const c=b.color||r.color; h+=`<td colspan="${n}" class="bar"><div class="gc" style="background:${esc(c)};color:${bFg(c)}">${esc(b.text)}${isQ(b)?" (?)":""}</div></td>`; k+=n; } else { const sat=isoD(days[k]).getDay()===6, m=sat&&lines.indexOf(L)===0?(r.sat||{})[days[k]]:""; h+=`<td class="${sat?"sat":""}">${m?`<span class="satm">${esc(m)}</span>`:""}</td>`; k++; } } return h; });
     };
     const rowsHtml=G.groups.map(g=>`<tr class="grp"><th class="rl" style="background:var(--ink);color:var(--sand)">${esc(g.name)}</th><td colspan="${days.length}" style="background:var(--stone)"></td></tr>`+
       g.rows.map(r=>{ const L=cells(r); if(!L.length) L.push(days.map(()=>"<td></td>").join(""));
