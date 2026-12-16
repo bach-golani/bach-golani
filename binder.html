@@ -53,7 +53,7 @@ async function tryOpen(pass,typed){
   }
 }
 (async()=>{
-  const V={"sikumim": "d0e68357", "mikudim": "02b80ebc", "miqud-a": "7809cecc", "misdarim-aug26": "bf9c149b", "sadap-bochen": "9ac21876", "barhan-mefaked": "5eea0765", "barhan-mp": "8e52f5e5"};
+  const V={"sikumim": "d0e68357", "mikudim": "02b80ebc", "sadap-bochen": "9ac21876", "barhan-mefaked": "5eea0765", "barhan-mp": "8e52f5e5"};
   try{ $("#main").innerHTML='<div class="msg">טוען…</div>'; const r=await fetch("data/bd/"+id+".json?v="+(V[id]||"0")); if(!r.ok) throw 0; data=await r.json(); }
   catch{ $("#main").innerHTML='<div class="msg">האוגדן לא נמצא</div>'; return; }
   $("#t").textContent=data.title; if(data.back) $("#back").href=data.back; document.title=data.title.split("–")[0].trim()+" · בא״ח גולני";
